@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Controle Financeiro - Tatiane Dutra</title>
+    <!-- Vinculando o arquivo CSS externo -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <style>
+      :root {
+        --primary: #4a148c;
+        --secondary: #7c43bd;
+        --success: #2e7d32;
+        --danger: #c62828;
+        --background: #f5f5f7;
+        --surface: #ffffff;
+        --text: #333333;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: var(--background);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--surface);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        color: var(--primary);
+        text-align: center;
+        margin-top: 0;
+        font-size: 28px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 15px;
+      }
+
+      h2 {
+        color: var(--secondary);
+        font-size: 20px;
+        margin-top: 25px;
+        margin-bottom: 15px;
+      }
+
+      /* Resumo de Caixa */
+      .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        padding: 15px;
+        border-radius: 12px;
+        color: white;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .card.entradas {
+        background-color: var(--success);
+      }
+      .card.saidas {
+        background-color: var(--danger);
+      }
+      .card.saldo {
+        background-color: var(--primary);
+      }
+
+      .card p {
+        margin: 5px 0 0 0;
+        font-size: 22px;
+        font-weight: 300;
+      }
+
+      /* Formulários */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        background: #fcfcfd;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #eef0f5;
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      label {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #555;
+      }
+
+      input,
+      select {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 15px;
+        outline: none;
+        transition: border 0.2s;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--secondary);
+      }
+
+      button {
+        grid-column: 1 / -1;
+        padding: 12px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      button:hover {
+        background-color: var(--secondary);
+      }
+
+      button.btn-secundario {
+        background-color: #5c6bc0;
+      }
+
+      /* Tabelas e Filtros */
+      .table-wrapper {
+        overflow-x: auto;
+        margin-top: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+      }
+
+      th {
+        background-color: #f4f5f9;
+        color: #666;
+        font-weight: 600;
+      }
+
+      tr:hover {
+        background-color: #fafafa;
+      }
+
+      .badge {
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .badge.recebimento {
+        background-color: #e8f5e9;
+        color: var(--success);
+      }
+      .badge.pagamento {
+        background-color: #ffebee;
+        color: var(--danger);
+      }
+      .badge.concluido {
+        background-color: #e3f2fd;
+        color: #0d47a1;
+      }
+      .badge.pendente {
+        background-color: #fff3e0;
+        color: #e65100;
+      }
+
+      .btn-deletar {
+        background: none;
+        color: var(--danger);
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        padding: 0;
+        text-decoration: underline;
+      }
+
+      .btn-deletar:hover {
+        color: #b71c1c;
+      }
+    </style>
+
+    <div class="container">
+      <h1>Fluxo de Caixa & Vendas — Tatiane Dutra</h1>
+
+      <!-- Painel de Resumos -->
+      <div class="dashboard">
+        <div class="card entradas">
+          Entradas (Recebimentos)
+          <p id="totalEntradas">R$ 0,00</p>
+        </div>
+        <div class="card saidas">
+          Saídas (Pagamentos)
+          <p id="totalSaidas">R$ 0,00</p>
+        </div>
+        <div class="card saldo">
+          Saldo em Caixa
+          <p id="totalSaldo">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Bloco de Vendas -->
+      <h2>Registrar Nova Venda</h2>
+      <form id="formVenda" class="form-grid">
+        <div class="form-group">
+          <label for="vendaCliente">Nome do Cliente</label>
+          <input
+            type="text"
+            id="vendaCliente"
+            placeholder="Ex: Maria Silva"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="vendaValor">Valor Total (R$)</label>
+          <input
+            type="number"
+            step="0.01"
+            id="vendaValor"
+            placeholder="0,00"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="vendaData">Data da Venda</label>
+          <input type="date" id="vendaData" required />
+        </div>
+        <button type="submit">Salvar Registro de Venda</button>
+      </form>
+
+      <!-- Bloco de Despesas / Lançamentos Gerais -->
+      <h2>Registrar Outros Pagamentos ou Recebimentos</h2>
+      <form id="formLancamento" class="form-grid">
+        <div class="form-group">
+          <label for="lanTipo">Tipo de Operação</label>
+          <select id="lanTipo">
+            <option value="pagamento">Pagamento (Saída / Despesa)</option>
+            <option value="recebimento">Recebimento (Entrada Avulsa)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="lanDescricao">Descrição / Histórico</label>
+          <input
+            type="text"
+            id="lanDescricao"
+            placeholder="Ex: Compra de tecidos, Luz, etc."
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="lanValor">Valor (R$)</label>
+          <input
+            type="number"
+            step="0.01"
+            id="lanValor"
+            placeholder="0,00"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="lanData">Data</label>
+          <input type="date" id="lanData" required />
+        </div>
+        <div class="form-group">
+          <label for="lanStatus">Status Financeiro</label>
+          <select id="lanStatus">
+            <option value="Concluído">Concluído (Pago/Recebido)</option>
+            <option value="Pendente">Pendente (A pagar/A receber)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-secundario">
+          Salvar Movimentação
+        </button>
+      </form>
+
+      <!-- Extrato e Listagem -->
+      <h2>Extrato de Lançamentos</h2>
+      <div class="table-wrapper">
+        <table id="tabelaExtrato">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição / Cliente</th>
+              <th>Fluxo</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Inserido dinamicamente via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Vinculando o arquivo JavaScript externo -->
+    <script src="app.js">
+      // =======================================================
+      // PASSO 1: CARREGAR DADOS SALVOS NO NAVEGADOR
+      // =======================================================
+      let listaLancamentos = [];
+
+      // Busca se já existe algo salvo no navegador
+      let dadosSalvos = localStorage.getItem("caixaTatianeDutra");
+      if (dadosSalvos !== null) {
+        listaLancamentos = JSON.parse(dadosSalvos);
+      }
+
+      // =======================================================
+      // PASSO 2: CAPTURAR OS FORMULÁRIOS DO HTML
+      // =======================================================
+      let formVenda = document.getElementById("formVenda");
+      let formLancamento = document.getElementById("formLancamento");
+
+      // Quando enviar o formulário de NOVA VENDA
+      formVenda.addEventListener("submit", function (evento) {
+        evento.preventDefault(); // Evita que a página recarregue
+
+        let cliente = document.getElementById("vendaCliente").value;
+        let valor = Number(document.getElementById("vendaValor").value);
+        let data = document.getElementById("vendaData").value;
+
+        // Cria um objeto com os dados da venda
+        let novaVenda = {
+          id: Date.now(),
+          data: data,
+          descricao: "Venda: " + cliente,
+          tipo: "recebimento",
+          valor: valor,
+          status: "Concluído",
+        };
+
+        listaLancamentos.push(novaVenda);
+        salvarEAtualizar();
+        formVenda.reset(); // Limpa os campos do formulário
+      });
+
+      // Quando enviar o formulário de OUTROS PAGAMENTOS / RECEBIMENTOS
+      formLancamento.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+
+        let tipo = document.getElementById("lanTipo").value;
+        let descricao = document.getElementById("lanDescricao").value;
+        let valor = Number(document.getElementById("lanValor").value);
+        let data = document.getElementById("lanData").value;
+        let status = document.getElementById("lanStatus").value;
+
+        let novoItem = {
+          id: Date.now(),
+          data: data,
+          descricao: descricao,
+          tipo: tipo,
+          valor: valor,
+          status: status,
+        };
+
+        listaLancamentos.push(novoItem);
+        salvarEAtualizar();
+        formLancamento.reset();
+      });
+
+      // =======================================================
+      // PASSO 3: FUNÇÕES DOS BOTÕES DA TABELA (CONCLUIR E EXCLUIR)
+      // =======================================================
+      function alternarStatus(id) {
+        for (let i = 0; i < listaLancamentos.length; i = i + 1) {
+          if (listaLancamentos[i].id === id) {
+            if (listaLancamentos[i].status === "Pendente") {
+              listaLancamentos[i].status = "Concluído";
+            } else {
+              listaLancamentos[i].status = "Pendente";
+            }
+          }
+        }
+        salvarEAtualizar();
+      }
+
+      function excluirItem(id) {
+        let confirmar = confirm("Deseja realmente excluir este lançamento?");
+        if (confirmar === false) {
+          return;
+        }
+
+        let novaLista = [];
+        for (let i = 0; i < listaLancamentos.length; i = i + 1) {
+          if (listaLancamentos[i].id !== id) {
+            novaLista.push(listaLancamentos[i]);
+          }
+        }
+
+        listaLancamentos = novaLista;
+        salvarEAtualizar();
+      }
+
+      // =======================================================
+      // PASSO 4: FORMATAR DINHEIRO E DATA
+      // =======================================================
+      function formatarMoeda(valor) {
+        return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function formatarData(dataISO) {
+        if (dataISO === "") return "-";
+        let partes = dataISO.split("-"); // Transforma 2026-12-04 em 04/12/2026
+        return partes[2] + "/" + partes[1] + "/" + partes[0];
+      }
+
+      // =======================================================
+      // PASSO 5: SALVAR E ATUALIZAR TELA (CARDS E TABELA)
+      // =======================================================
+      function salvarEAtualizar() {
+        localStorage.setItem("caixaTatianeDutra", JSON.stringify(listaLancamentos));
+        atualizarTela();
+      }
+
+      function atualizarTela() {
+        let somaEntradas = 0;
+        let somaSaidas = 0;
+
+        let tbody = document.querySelector("#tabelaExtrato tbody");
+        tbody.innerHTML = "";
+
+        for (let i = 0; i < listaLancamentos.length; i = i + 1) {
+          let item = listaLancamentos[i];
+
+          // Só soma no caixa o que já estiver "Concluído"
+          if (item.status === "Concluído") {
+            if (item.tipo === "recebimento") {
+              somaEntradas = somaEntradas + item.valor;
+            } else {
+              somaSaidas = somaSaidas + item.valor;
+            }
+          }
+
+          // Define texto do fluxo
+          let textoFluxo = "Entrada";
+          if (item.tipo === "pagamento") {
+            textoFluxo = "Saída";
+          }
+
+          // Monta a linha da tabela
+          let linha = "<tr>";
+          linha += "<td>" + formatarData(item.data) + "</td>";
+          linha += "<td>" + item.descricao + "</td>";
+          linha += "<td>" + textoFluxo + "</td>";
+          linha += "<td>" + formatarMoeda(item.valor) + "</td>";
+          linha += "<td>" + item.status + "</td>";
+          linha += "<td>";
+          linha +=
+            '<button onclick="alternarStatus(' + item.id + ')">Status</button> ';
+          linha += '<button onclick="excluirItem(' + item.id + ')">Excluir</button>';
+          linha += "</td>";
+          linha += "</tr>";
+
+          tbody.innerHTML += linha;
+        }
+
+        // Atualiza os 3 cards do topo
+        let saldo = somaEntradas - somaSaidas;
+        document.getElementById("totalEntradas").textContent =
+          formatarMoeda(somaEntradas);
+        document.getElementById("totalSaidas").textContent =
+          formatarMoeda(somaSaidas);
+        document.getElementById("totalSaldo").textContent = formatarMoeda(saldo);
+      }
+
+      // Inicia a tela assim que a página abre
+      atualizarTela();
+    </script>
+  </body>
+</html>
